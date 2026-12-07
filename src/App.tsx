@@ -447,7 +447,9 @@ export default function App() {
   document.title = isOrbiter ? 'Orbiter' : section ? `${section.label} | Jonathan Tybirk` : 'Jonathan Tybirk';
 
   if (isOrbiter) {
-    return <iframe title="Orbiter" src="/website-components/orbiter-demo/index.html" className="fullscreen-frame" />;
+    return <iframe title="Orbiter" src="/website-components/orbiter-demo/index.html" className="fullscreen-frame"
+      // Focus the game so the keyboard works without clicking it first.
+      onLoad={event => event.currentTarget.contentWindow?.focus()} />;
   }
   if (resolved === '/interests') return <Interests />;
   if (resolved === '/resume') return <Resume />;
