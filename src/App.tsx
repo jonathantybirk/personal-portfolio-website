@@ -62,7 +62,7 @@ function byStartThenEnd(a: Dated, b: Dated) {
 const projects: Project[] = [
   {
     id: 'nla-interpretability',
-    title: 'Red-Teaming with Natural Language Autoencoders',
+    title: 'Adversarial Steering through Natural Language Autoencoders',
     tools: 'Natural language autoencoders, activation steering, HPC',
     period: 'October 2026',
     start: '2026-10',
@@ -70,9 +70,10 @@ const projects: Project[] = [
     summary: 'Red-teaming language models through adversarial edits to natural-language explanations of their activations, then decoding those edits back into activation space to steer generation.',
     image: '/assets/nla-interpretability.webp',
     description: [
-      'More info coming soon.',
+      'Independent research on whether edits to the text layer of a natural language autoencoder can bypass refusal behaviour in open-weight models. I built a benchmark for eliciting refusals and instruction violations in Qwen2.5-7B.',
+      'Preliminary finding: refusals can be edited away, but the model then deflects instead.',
     ],
-    links: [{ label: 'Source code', href: 'https://github.com/LucasLista/nla-playground' }],
+    links: [{ label: 'Source code', href: 'https://github.com/LucasLista/nla-adversarial-steering' }],
   },
   {
     id: 'reins',
@@ -111,10 +112,11 @@ const projects: Project[] = [
     period: 'August 2026 – present',
     start: '2026-08',
     end: 'present',
-    summary: '',
+    summary: 'Racing to build the first agent to autonomously beat Minecraft.',
     image: '/assets/minecraft-rl.webp',
     description: [
-      'More info coming soon.',
+      'My BSc thesis at the Technical University of Denmark. I am developing a System 1 control harness for a reasoning LLM, so that it can play Minecraft from start to finish on its own.',
+      'I fine-tuned a reasoning-conditioned decision model for safe navigation, using teacher-guided behaviour cloning followed by deep reinforcement learning.',
     ],
   },
   {
