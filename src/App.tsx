@@ -69,7 +69,7 @@ const projects: Project[] = [
     period: 'October 2026',
     start: '2026-10',
     end: '2026-10',
-    summary: 'Red-teaming language models through adversarial edits to natural-language explanations of their activations, then decoding those edits back into activation space to steer generation.',
+    summary: 'Red-teaming language models through adversarial edits to natural-language explanations of their activations.',
     image: '/assets/nla-interpretability.webp',
     description: [
       'Independent research on whether edits to the text layer of a natural language autoencoder can bypass refusal behaviour in open-weight models. I built a benchmark for eliciting refusals and instruction violations in Qwen2.5-7B.',
