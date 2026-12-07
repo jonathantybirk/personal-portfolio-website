@@ -79,6 +79,7 @@ const projects: Project[] = [
   },
   {
     id: 'reins',
+    hidden: true,
     title: 'Reins',
     tools: 'Vision-language models, MuJoCo, Snap Spectacles, Unitree R1',
     period: 'September 2026',
