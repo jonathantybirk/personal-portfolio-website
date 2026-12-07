@@ -17,6 +17,8 @@ type Project = {
   imageCredit?: string;
   description: string[];
   links?: Link[];
+  // Hidden projects stay reachable by direct URL but are left off the Projects list.
+  hidden?: boolean;
 };
 
 type Experience = {
@@ -92,6 +94,7 @@ const projects: Project[] = [
   },
   {
     id: 'doubleshot',
+    hidden: true,
     title: 'Doubleshot',
     tools: 'C, macOS, launchd, Homebrew',
     period: 'September 2026',
@@ -361,7 +364,7 @@ function thumb(image: string) {
 
 function Projects() {
   return <main className="projects">
-    {projects.map(project => <article className={`project-row${project.image ? '' : ' project-row-text'}`} key={project.id}>
+    {projects.filter(project => !project.hidden).map(project => <article className={`project-row${project.image ? '' : ' project-row-text'}`} key={project.id}>
       {project.image && <a className="project-image" href={`/projects/${project.id}`} aria-label={project.title}>
         <img src={thumb(project.image)} alt="" title={project.imageCredit} loading="lazy" decoding="async" />
       </a>}
