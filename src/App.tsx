@@ -30,7 +30,10 @@ type Experience = {
 };
 
 // Paths that render standalone pages without the site chrome, so they open in a new tab.
-const standalonePaths = ['/projects/orbiter/demo'];
+const orbiterPath = '/projects/university-application-projects/demo';
+const standalonePaths = [orbiterPath];
+// Old Orbiter URLs, kept working by redirecting to the current one.
+const legacyOrbiterPaths = ['/projects/orbiter', '/projects/orbiter/demo'];
 const sections = [
   { label: 'Home', path: '/home' },
   { label: 'Projects', path: '/projects' },
@@ -264,7 +267,7 @@ const projects: Project[] = [
     links: [
       { label: 'Presentation', href: 'https://youtu.be/2n58APJq_Ik' },
       { label: 'Source code', href: 'https://github.com/jonathantybirk/DTU-application-projects' },
-      { label: 'Play the spaceflight game', href: '/projects/orbiter/demo' },
+      { label: 'Play Orbiter', href: orbiterPath },
     ],
   },
 ].sort(byStartThenEnd);
@@ -409,8 +412,7 @@ function ExperiencePage() {
 // Unlinked pages are reachable only by typing the URL.
 const knownPaths = new Set([
   ...sections.map(({ path }) => path),
-  '/projects/orbiter',
-  '/projects/orbiter/demo',
+  orbiterPath,
   '/work',
   '/interests',
   '/resume',
@@ -418,8 +420,9 @@ const knownPaths = new Set([
 ]);
 
 // An unknown URL falls back to its nearest known ancestor, so /projects/nonsense lands on
-// /projects and /projects/orbiter/nonsense lands on the demo. Stripping everything leaves home.
+// /projects and /projects/university-application-projects/demo/nonsense lands on the demo. Stripping everything leaves home.
 function resolve(path: string) {
+  if (legacyOrbiterPaths.some(old => path === old || path.startsWith(`${old}/`))) return orbiterPath;
   let candidate = path;
   while (candidate) {
     if (knownPaths.has(candidate)) return candidate;
@@ -436,7 +439,7 @@ export default function App() {
     return null;
   }
 
-  const isOrbiter = resolved === '/projects/orbiter' || resolved === '/projects/orbiter/demo';
+  const isOrbiter = resolved === orbiterPath;
   const sectionPath = resolved === '/work'
     ? '/experience'
     : resolved.startsWith('/projects/') ? '/projects' : resolved;
