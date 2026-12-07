@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Interests from './components/extras/Interests';
 import Resume from './components/extras/Resume';
 import './App.css';
@@ -431,6 +431,34 @@ function resolve(path: string) {
   return '/home';
 }
 
+type OrbiterWindow = Window & { keyPressed?: (event: KeyboardEvent) => void; keyReleased?: (event: KeyboardEvent) => void };
+
+// The game listens for keys inside the iframe, which only gets them once it has focus.
+// Focus it on load, and hand over any key pressed while the outer page still has focus.
+function OrbiterFrame() {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const game = () => frame.current?.contentWindow as OrbiterWindow | null | undefined;
+    const forward = (handler: 'keyPressed' | 'keyReleased') => (event: KeyboardEvent) => {
+      const target = game();
+      if (!target?.[handler]) return;
+      event.preventDefault();
+      target.focus();
+      target[handler](event);
+    };
+    const down = forward('keyPressed');
+    const up = forward('keyReleased');
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, []);
+  return <iframe ref={frame} title="Orbiter" src="/website-components/orbiter-demo/index.html" className="fullscreen-frame"
+    onLoad={event => event.currentTarget.contentWindow?.focus()} />;
+}
+
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '');
   const resolved = resolve(path);
@@ -447,9 +475,7 @@ export default function App() {
   document.title = isOrbiter ? 'Orbiter' : section ? `${section.label} | Jonathan Tybirk` : 'Jonathan Tybirk';
 
   if (isOrbiter) {
-    return <iframe title="Orbiter" src="/website-components/orbiter-demo/index.html" className="fullscreen-frame"
-      // Focus the game so the keyboard works without clicking it first.
-      onLoad={event => event.currentTarget.contentWindow?.focus()} />;
+    return <OrbiterFrame />;
   }
   if (resolved === '/interests') return <Interests />;
   if (resolved === '/resume') return <Resume />;
