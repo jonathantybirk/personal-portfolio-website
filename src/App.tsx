@@ -29,7 +29,7 @@ type Experience = {
 };
 
 // Paths that render standalone pages without the site chrome, so they open in a new tab.
-const orbiterPath = '/projects/university-application-projects/demo';
+export const orbiterPath = '/projects/university-application-projects/demo';
 const standalonePaths = [orbiterPath];
 // Old Orbiter URLs, kept working by redirecting to the current one.
 const legacyOrbiterPaths = ['/projects/orbiter', '/projects/orbiter/demo'];
@@ -408,22 +408,37 @@ function ExperiencePage() {
   </main>;
 }
 
-// Unlinked pages are reachable only by typing the URL.
-// New top-level pages also need a rewrite in vercel.json, or they are served with a 404 status.
-const knownPaths = new Set([
-  ...sections.map(({ path }) => path),
-  orbiterPath,
-  '/work',
-  '/interests',
-  '/resume',
-  ...projects.map(project => `/projects/${project.id}`),
-]);
+export type Page = { path: string; title: string; description: string };
 
-// Vercel serves unknown URLs with a 404 status (except /projects/<anything>, which is 200), but 404.html
-// is a copy of index.html, so this still runs.
+const siteDescription = "Jonathan Tybirk's personal project website.";
+const experienceDescription = "Jonathan Tybirk's work experience in robotics, machine learning and software engineering.";
+
+// Every page of the site. The build writes one HTML file per entry (scripts/prerender.mjs).
+// /work, /interests, the Orbiter demo and hidden projects are unlinked or standalone.
+export const pages: Page[] = [
+  { path: '/home', title: 'Home | Jonathan Tybirk', description: siteDescription },
+  { path: '/projects', title: 'Projects | Jonathan Tybirk', description: 'Projects by Jonathan Tybirk in machine learning, robotics and software.' },
+  { path: '/experience', title: 'Experience | Jonathan Tybirk', description: experienceDescription },
+  { path: '/work', title: 'Experience | Jonathan Tybirk', description: experienceDescription },
+  { path: '/interests', title: 'Interests', description: 'Media and YouTube channels Jonathan Tybirk likes.' },
+  { path: orbiterPath, title: 'Orbiter', description: 'A browser-based spaceflight game with orbital mechanics.' },
+  ...projects.map(project => ({
+    path: `/projects/${project.id}`,
+    title: `${project.title} | Jonathan Tybirk`,
+    description: project.summary || siteDescription,
+  })),
+];
+
+// The resume is a plain PDF. vercel.json serves it at /resume; keep the path the same in both places.
+export const resumePath = '/resume';
+export const resumeFile = '/website-components/jonathan-tybirk-cv.pdf';
+
+const knownPaths = new Set([resumePath, ...pages.map(({ path }) => path)]);
+
+// Unknown URLs get a 404 status with 404.html, an empty copy of the app, so this still runs.
 // An unknown URL falls back to its nearest known ancestor, so /projects/nonsense lands on
 // /projects and /projects/university-application-projects/demo/nonsense lands on the demo. Stripping everything leaves home.
-function resolve(path: string) {
+export function resolve(path: string) {
   if (legacyOrbiterPaths.some(old => path === old || path.startsWith(`${old}/`))) return orbiterPath;
   let candidate = path;
   while (candidate) {
@@ -461,34 +476,13 @@ function OrbiterFrame() {
     onLoad={event => event.currentTarget.contentWindow?.focus()} />;
 }
 
-export default function App() {
-  const path = window.location.pathname.replace(/\/+$/, '');
-  const resolved = resolve(path);
-  if (resolved !== path) {
-    window.location.replace(resolved);
-    return null;
-  }
-
-  const isOrbiter = resolved === orbiterPath;
-  const sectionPath = resolved === '/work'
-    ? '/experience'
-    : resolved.startsWith('/projects/') ? '/projects' : resolved;
-  const section = sections.find(({ path }) => path === sectionPath);
-  document.title = isOrbiter ? 'Orbiter' : section ? `${section.label} | Jonathan Tybirk` : 'Jonathan Tybirk';
-
-  if (isOrbiter) {
-    return <OrbiterFrame />;
-  }
-  if (resolved === '/interests') return <Interests />;
-  // vercel.json serves the PDF at /resume directly; this covers local dev and redirects from /resume/nonsense.
-  // Keep the PDF path the same in both places.
-  if (resolved === '/resume') {
-    window.location.replace('/website-components/jonathan-tybirk-cv.pdf');
-    return null;
-  }
-  if (resolved === '/home') return <><Header /><Home /></>;
-  if (resolved === '/projects') return <><Header /><Projects /></>;
-  if (resolved === '/experience' || resolved === '/work') return <><Header /><ExperiencePage /></>;
-  const project = projects.find(item => item.id === resolved.slice('/projects/'.length));
+// Renders one of `pages`. Runs both in the browser and at build time, so it must not touch window or document.
+export default function App({ path }: { path: string }) {
+  if (path === orbiterPath) return <OrbiterFrame />;
+  if (path === '/interests') return <Interests />;
+  if (path === '/home') return <><Header /><Home /></>;
+  if (path === '/projects') return <><Header /><Projects /></>;
+  if (path === '/experience' || path === '/work') return <><Header /><ExperiencePage /></>;
+  const project = projects.find(item => path === `/projects/${item.id}`);
   return <><Header />{project && <ProjectPage project={project} />}</>;
 }

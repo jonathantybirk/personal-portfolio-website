@@ -1,10 +1,6 @@
-import React, { useEffect } from "react";
+import React from "react";
 
 const Interests: React.FC = () => {
-  useEffect(() => {
-    document.title = "Interests";
-  }, []);
-
   return (
     <div className="interests" style={{ textAlign: 'left', paddingLeft: '5px' }}>
       <h3>Media I find inspiring</h3>
