@@ -2,5 +2,10 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/resume{/}?", "destination": "/website-components/jonathan-tybirk-cv.pdf" },
+    { "source": "/(home|projects|experience|work|interests){/}?", "destination": "/index.html" },
+    { "source": "/projects/:id{/}?", "destination": "/index.html" },
+    { "source": "/projects/(orbiter|university-application-projects)/demo{/}?", "destination": "/index.html" }
+  ]
 }

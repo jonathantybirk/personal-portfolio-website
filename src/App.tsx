@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import Interests from './components/extras/Interests';
-import Resume from './components/extras/Resume';
 import './App.css';
 
 type Link = { label: string; href: string };
@@ -410,6 +409,7 @@ function ExperiencePage() {
 }
 
 // Unlinked pages are reachable only by typing the URL.
+// New top-level pages also need a rewrite in vercel.json, or they are served with a 404 status.
 const knownPaths = new Set([
   ...sections.map(({ path }) => path),
   orbiterPath,
@@ -419,6 +419,8 @@ const knownPaths = new Set([
   ...projects.map(project => `/projects/${project.id}`),
 ]);
 
+// Vercel serves unknown URLs with a 404 status (except /projects/<anything>, which is 200), but 404.html
+// is a copy of index.html, so this still runs.
 // An unknown URL falls back to its nearest known ancestor, so /projects/nonsense lands on
 // /projects and /projects/university-application-projects/demo/nonsense lands on the demo. Stripping everything leaves home.
 function resolve(path: string) {
@@ -478,7 +480,12 @@ export default function App() {
     return <OrbiterFrame />;
   }
   if (resolved === '/interests') return <Interests />;
-  if (resolved === '/resume') return <Resume />;
+  // vercel.json serves the PDF at /resume directly; this covers local dev and redirects from /resume/nonsense.
+  // Keep the PDF path the same in both places.
+  if (resolved === '/resume') {
+    window.location.replace('/website-components/jonathan-tybirk-cv.pdf');
+    return null;
+  }
   if (resolved === '/home') return <><Header /><Home /></>;
   if (resolved === '/projects') return <><Header /><Projects /></>;
   if (resolved === '/experience' || resolved === '/work') return <><Header /><ExperiencePage /></>;
